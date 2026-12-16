@@ -251,6 +251,7 @@ Each item in `expect` is a mapping of assertion name to value. You can put sever
 | `one_of` | the stripped output is exactly one of the listed strings |
 | `not_one_of` | the stripped output is none of the listed strings |
 | `is_json` | the output (or a fenced `json` code block) is valid JSON |
+| `is_number` | the stripped output is a finite decimal number (`true`), or is not one (`false`) |
 | `is_yaml` | the output (or a fenced `yaml`/`yml` code block) parses with `yaml.safe_load` |
 | `json_has` | the output is a JSON object and contains the given key/value pairs |
 | `json_schema` | JSON output matches the supported schema subset: `type`, `required`, nested `properties`, and `enum` |

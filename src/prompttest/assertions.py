@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import math
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -596,6 +597,31 @@ def _is_json(output: str, value: Any) -> AssertionResult:
     return AssertionResult("is_json", True, "ok")
 
 
+_NUMBER = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
+
+
+def _is_number(output: str, value: Any) -> AssertionResult:
+    if not isinstance(value, bool):
+        return AssertionResult(
+            "is_number",
+            False,
+            f"is_number expects a boolean (true/false), got {value!r}",
+        )
+    text = output.strip()
+    is_number = bool(_NUMBER.match(text)) and math.isfinite(float(text))
+    if value and not is_number:
+        return AssertionResult(
+            "is_number",
+            False,
+            f"expected output to be a finite number: {_preview(output)!r}",
+        )
+    if not value and is_number:
+        return AssertionResult(
+            "is_number", False, "expected output not to be a number"
+        )
+    return AssertionResult("is_number", True, "ok")
+
+
 def _json_has(output: str, value: Any) -> AssertionResult:
     if not isinstance(value, dict) or not value:
         return AssertionResult(
@@ -841,6 +867,7 @@ _ASSERTIONS: dict[str, Callable[[str, Any], AssertionResult]] = {
     "not_one_of": _not_one_of,
     "is_json": _is_json,
     "is_yaml": _is_yaml,
+    "is_number": _is_number,
     "json_has": _json_has,
     "json_schema": _json_schema,
     "json_path": _json_path,

@@ -172,6 +172,32 @@ def test_is_json_and_fenced_json():
     _fail("is_json", '{"a": 1}', False)
 
 
+def test_is_number():
+    _ok("is_number", "42", True)
+    _ok("is_number", "-3.5", True)
+    _ok("is_number", "+.5", True)
+    _ok("is_number", "5.", True)
+    _ok("is_number", "1e3", True)
+    _ok("is_number", "  42  ", True)
+    _fail("is_number", "forty-two", True, match="finite number")
+    _fail("is_number", "NaN", True)
+    _fail("is_number", "Infinity", True)
+    _fail("is_number", "-Infinity", True)
+    _fail("is_number", "1,000", True)
+    _fail("is_number", "42 kg", True)
+    _fail("is_number", "", True)
+    _fail("is_number", "1e999", True)
+    _ok("is_number", "hello", False)
+    _fail("is_number", "42", False, match="not to be a number")
+    _fail("is_number", "42", "yes", match="expects a boolean")
+
+
+def test_is_number_in_known_assertions():
+    from prompttest.assertions import KNOWN_ASSERTIONS
+
+    assert "is_number" in KNOWN_ASSERTIONS
+
+
 def test_json_has():
     _ok("json_has", '{"title": "Boom", "severity": "high"}', {"severity": "high"})
     _fail(
